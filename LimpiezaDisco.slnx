@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LimpiezaDisco.Core/LimpiezaDisco.Core.csproj" />
+    <Project Path="src/LimpiezaDisco.Cli/LimpiezaDisco.Cli.csproj" />
+    <Project Path="src/LimpiezaDisco.App/LimpiezaDisco.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LimpiezaDisco.Core.Tests/LimpiezaDisco.Core.Tests.csproj" />
+  </Folder>
+</Solution>

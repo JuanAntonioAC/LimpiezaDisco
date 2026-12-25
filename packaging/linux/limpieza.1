@@ -1,0 +1,17 @@
+.TH LIMPIEZA 1 "2026" "LimpiezaDisco 1.0" "User Commands"
+.SH NAME
+limpieza \- escanea y limpia caches regenerables
+.SH SYNOPSIS
+.B limpieza
+scan
+.br
+.B limpieza
+clean [--dry-run] [--only id,id] [--admin]
+.br
+.B limpieza
+log [--last]
+.SH DESCRIPTION
+No borra a ciegas. scan lista categorías y tamaños. clean sin --only
+solo aplica categorías seguras. El log JSONL registra cada ruta.
+.SH SEE ALSO
+README.md del repositorio LimpiezaDisco.

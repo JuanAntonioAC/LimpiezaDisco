@@ -1,0 +1,63 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LimpiezaDisco.App.ViewModels"
+    x:Class="LimpiezaDisco.App.MainPage"
+    x:DataType="vm:MainViewModel"
+    Title="LimpiezaDisco"
+    BackgroundColor="#F4F1EA">
+
+    <Grid RowDefinitions="Auto,*" Padding="20" RowSpacing="12">
+        <VerticalStackLayout Spacing="8">
+            <Label Text="LimpiezaDisco" FontSize="28" FontAttributes="Bold" TextColor="#134E4A" />
+            <Label Text="Gratis y de código abierto. Primero escanea. Tú eliges qué borrar. Cada ruta queda en el log."
+                   TextColor="#3F3F46" />
+            <Label Text="{Binding DiskSummary}" FontAttributes="Bold" TextColor="#0F766E" />
+
+            <Border IsVisible="{Binding IsMobile}" Stroke="#B91C1C" StrokeThickness="1" Padding="10" BackgroundColor="#FEF2F2">
+                <Label Text="{Binding MobileWarning}" TextColor="#7F1D1D" />
+            </Border>
+
+            <HorizontalStackLayout Spacing="8">
+                <Button Text="Escanear" Command="{Binding ScanCommand}" BackgroundColor="#0F766E" TextColor="White" />
+                <Button Text="Simular" Command="{Binding DryRunCommand}" BackgroundColor="#78716C" TextColor="White" />
+                <Button Text="Limpiar marcadas" Command="{Binding CleanCommand}" BackgroundColor="#B45309" TextColor="White" />
+                <Button Text="Abrir log" Command="{Binding OpenLogCommand}" BackgroundColor="#44403C" TextColor="White" />
+            </HorizontalStackLayout>
+            <HorizontalStackLayout Spacing="8">
+                <Button Text="Solo seguras" Command="{Binding SelectSafeCommand}" BackgroundColor="#D6D3D1" TextColor="#1C1917" />
+                <Button Text="Ninguna" Command="{Binding SelectNoneCommand}" BackgroundColor="#E7E5E4" TextColor="#1C1917" />
+            </HorizontalStackLayout>
+
+            <ProgressBar Progress="{Binding Progress}" HeightRequest="8" ProgressColor="#0F766E" />
+            <Label Text="{Binding Status}" TextColor="#44403C" />
+            <Label Text="{Binding LastResult}" TextColor="#0F766E" FontAttributes="Bold" />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Categories}" SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:CategoryItem">
+                    <Border Stroke="#E7E5E4" StrokeThickness="1" Padding="12" Margin="0,0,0,8" BackgroundColor="White">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <CheckBox IsChecked="{Binding IsSelected}" VerticalOptions="Center" />
+                            <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                <HorizontalStackLayout Spacing="8">
+                                    <Label Text="{Binding Name}" FontAttributes="Bold" TextColor="#1C1917" />
+                                    <Label Text="{Binding RiskText}" TextColor="{Binding RiskColor}" FontSize="12" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                                <Label Text="{Binding Description}" TextColor="#57534E" FontSize="13" LineBreakMode="WordWrap" />
+                                <Label Text="{Binding Id, StringFormat='id: {0}'}" FontSize="11" TextColor="#A8A29E" />
+                            </VerticalStackLayout>
+                            <Label Grid.Column="2" Text="{Binding SizeText}" FontAttributes="Bold" VerticalOptions="Center" TextColor="#0F766E" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.EmptyView>
+                <Label Text="Pulsa Escanear. Verás tamaños reales antes de borrar nada."
+                       HorizontalOptions="Center" VerticalOptions="Center" TextColor="#78716C" />
+            </CollectionView.EmptyView>
+        </CollectionView>
+    </Grid>
+</ContentPage>

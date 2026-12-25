@@ -1,0 +1,37 @@
+# Compila la versión de Mac en un Mac de GitHub (gratis en repositorios públicos).
+# Uso: pestaña Actions > "Mac" > Run workflow, y descarga el .dmg en Artifacts.
+name: Mac
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      # El workload y Xcode van emparejados: 11.0.101.1 pide Xcode 27.2.
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.101
+      - name: Pruebas del motor en macOS
+        run: dotnet test tests/LimpiezaDisco.Core.Tests/LimpiezaDisco.Core.Tests.csproj
+      - name: Workload MAUI
+        run: dotnet workload install maui --version 11.0.101.1
+      - name: App (.dmg) y CLI
+        run: bash packaging/macos/publish.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LimpiezaDisco-mac
+          path: |
+            artifacts/macos/*.dmg
+            artifacts/macos/*.tar.gz
+          if-no-files-found: error

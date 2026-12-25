@@ -1,0 +1,3 @@
+* text=auto
+# Con CRLF, bash falla en Mac y Linux.
+*.sh text eol=lf

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>LimpiezaDisco.Core</RootNamespace>
+    <AssemblyName>LimpiezaDisco.Core</AssemblyName>
+    <Description>Motor de escaneo y limpieza honesta de caches regenerables.</Description>
+  </PropertyGroup>
+</Project>
