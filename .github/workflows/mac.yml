@@ -11,9 +11,31 @@ permissions:
   contents: read
 
 jobs:
-  mac:
+  cli:
+    name: Pruebas y CLI
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.101
+      - name: Pruebas del motor en macOS
+        run: dotnet test tests/LimpiezaDisco.Core.Tests/LimpiezaDisco.Core.Tests.csproj
+      - name: CLI
+        run: bash packaging/macos/publish.sh cli
+      - name: El CLI arranca y escanea (sin borrar)
+        run: artifacts/macos/cli-arm64/limpieza scan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: limpieza-cli-mac
+          path: artifacts/macos/*.tar.gz
+          if-no-files-found: error
+
+  app:
+    name: App (.dmg)
+    runs-on: xcode-27
+    timeout-minutes: 40
     env:
       # El workload y Xcode van emparejados: 11.0.101.1 pide Xcode 27.2.
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
@@ -22,16 +44,20 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 11.0.101
-      - name: Pruebas del motor en macOS
-        run: dotnet test tests/LimpiezaDisco.Core.Tests/LimpiezaDisco.Core.Tests.csproj
       - name: Workload MAUI
         run: dotnet workload install maui --version 11.0.101.1
-      - name: App (.dmg) y CLI
-        run: bash packaging/macos/publish.sh
+      - name: App
+        run: bash packaging/macos/publish.sh app
+      - name: La app arranca
+        run: |
+          hdiutil attach artifacts/macos/*.dmg -mountpoint "$RUNNER_TEMP/dmg" -nobrowse
+          "$RUNNER_TEMP/dmg/LimpiezaDisco.app/Contents/MacOS/"* > app.log 2>&1 &
+          pid=$!
+          sleep 15
+          if ! kill -0 "$pid"; then cat app.log; exit 1; fi
+          kill "$pid"
       - uses: actions/upload-artifact@v4
         with:
-          name: LimpiezaDisco-mac
-          path: |
-            artifacts/macos/*.dmg
-            artifacts/macos/*.tar.gz
+          name: LimpiezaDisco-dmg
+          path: artifacts/macos/*.dmg
           if-no-files-found: error

@@ -3,7 +3,7 @@
 #   LimpiezaDisco-<versión>.dmg        app universal (Apple Silicon + Intel), firma ad-hoc
 #   limpieza-<versión>-osx-<arq>.tar.gz  CLI
 # La app necesita macOS con Xcode y `dotnet workload install maui`. El CLI no necesita Xcode.
-# Solo el CLI: bash packaging/macos/publish.sh cli
+# Solo una parte: bash packaging/macos/publish.sh cli | app
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="$ROOT/artifacts/macos"
@@ -11,6 +11,7 @@ VER="1.0.0"
 WHAT="${1:-all}"
 mkdir -p "$OUT"
 
+if [ "$WHAT" != "app" ]; then
 for arch in arm64 x64; do
   dotnet publish "$ROOT/src/LimpiezaDisco.Cli/LimpiezaDisco.Cli.csproj" \
     -c Release \
@@ -25,6 +26,7 @@ for arch in arm64 x64; do
   fi
   tar -czf "$OUT/limpieza-$VER-osx-$arch.tar.gz" -C "$OUT/cli-$arch" limpieza
 done
+fi
 
 if [ "$WHAT" = "cli" ]; then
   echo "CLI en $OUT"
@@ -32,11 +34,13 @@ if [ "$WHAT" = "cli" ]; then
 fi
 
 # Sin -r: en Release, MAUI compila x64 + arm64 en una sola .app.
+# ReadyToRun exige una única arquitectura (NETSDK1191), por eso va desactivado.
 BIN="$ROOT/src/LimpiezaDisco.App/bin/Release/net11.0-maccatalyst"
 rm -rf "$BIN"
 dotnet publish "$ROOT/src/LimpiezaDisco.App/LimpiezaDisco.App.csproj" \
   -c Release \
   -f net11.0-maccatalyst \
+  -p:PublishReadyToRun=false \
   -p:CreatePackage=false \
   -p:EnableCodeSigning=false
 
