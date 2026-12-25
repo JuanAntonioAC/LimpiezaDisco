@@ -70,10 +70,4 @@
 		<ProjectReference Include="..\LimpiezaDisco.Core\LimpiezaDisco.Core.csproj" />
 	</ItemGroup>
 
-	<ItemGroup>
-		<MauiXaml Update="MainPage.xaml">
-			<Inflator>Runtime</Inflator>
-		</MauiXaml>
-	</ItemGroup>
-
 </Project>
